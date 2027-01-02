@@ -1,0 +1,10 @@
+"use client";
+import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { analyses } from "@/mocks/data";
+
+export default function HistoryPage(){
+ const [query,setQuery]=useState(""); const [type,setType]=useState("Tous");
+ const filtered=useMemo(()=>analyses.filter(a=>(type==="Tous"||a.type===type)&&(`${a.target} ${a.id}`.toLowerCase().includes(query.toLowerCase()))),[query,type]);
+ return <div><h1 className="text-3xl font-extrabold text-[#0b1f55]">Historique des analyses</h1><p className="mt-2 text-slate-500">Recherchez et filtrez vos analyses de démonstration.</p><div className="panel mt-8 p-5"><div className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search size={18} className="absolute left-4 top-3.5 text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} className="field pl-12" placeholder="Rechercher une cible ou un identifiant"/></div><select value={type} onChange={e=>setType(e.target.value)} className="field sm:w-52"><option>Tous</option><option>Lien</option><option>Vidéo</option><option>Audio</option></select></div></div><div className="panel mt-6 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr>{["Identifiant","Type","Cible","Date","Risque","Statut"].map(h=><th key={h} className="px-5 py-4">{h}</th>)}</tr></thead><tbody>{filtered.map(a=><tr key={a.id} className="border-t border-slate-100"><td className="px-5 py-4 font-bold">{a.id}</td><td className="px-5 py-4">{a.type}</td><td className="px-5 py-4">{a.target}</td><td className="px-5 py-4 text-slate-500">{a.date}</td><td className="px-5 py-4"><span className={`rounded-full px-3 py-1 text-xs font-bold ${a.risk==="Élevé"?"bg-red-100 text-red-700":a.risk==="Modéré"?"bg-amber-100 text-amber-700":"bg-emerald-100 text-emerald-700"}`}>{a.risk}</span></td><td className="px-5 py-4">{a.status}</td></tr>)}</tbody></table>{filtered.length===0&&<p className="p-8 text-center text-slate-500">Aucun résultat trouvé.</p>}</div></div>
+}
